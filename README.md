@@ -1,4 +1,4 @@
-# GiyDön
+# Fitçek
 
 Özel günler için kıyafet kiralama uygulaması: **giy, parla, geri gönder.**
 Flutter + Firebase (Auth, Firestore, Storage).

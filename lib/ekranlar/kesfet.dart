@@ -179,7 +179,7 @@ class _UyelikAfisi extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      uye ? '${plan.ad} üyesisin ✨' : 'GİYDÖN ÜYELİĞİ',
+                      uye ? '${plan.ad} üyesisin ✨' : 'FİTÇEK ÜYELİĞİ',
                       style: const TextStyle(
                         color: altinRengi,
                         fontWeight: FontWeight.w700,

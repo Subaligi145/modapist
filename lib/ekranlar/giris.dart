@@ -68,7 +68,7 @@ class _GirisEkraniDurumu extends State<GirisEkrani> {
                   const Icon(Icons.checkroom, size: 56, color: markaRengi),
                   const SizedBox(height: 8),
                   Text(
-                    'GiyDön',
+                    'Fitçek',
                     textAlign: TextAlign.center,
                     style: tema.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w800,
