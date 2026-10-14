@@ -1,0 +1,192 @@
+rules_version = '2';
+
+// Gardırop güvenlik kuralları.
+// Müşteri kiralama açtığında/iptal ettiğinde, kiralama belgesi ile stok
+// belgesi aynı batch'te değişir; iki taraf da birbirini getAfter ile doğrular.
+// Böylece stok sayacı istemciden kandırılamaz ve stok eksiye düşemez.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function girisli() {
+      return request.auth != null;
+    }
+
+    function yonetici() {
+      return girisli() &&
+        exists(/databases/$(db)/documents/yoneticiler/$(request.auth.uid));
+    }
+
+    function kiraYolu(id) {
+      return /databases/$(db)/documents/kiralamalar/$(id);
+    }
+
+    function stokYolu(id) {
+      return /databases/$(db)/documents/stok/$(id);
+    }
+
+    // ---------- Yöneticiler (yalnızca tohum betiği/konsol yazar) ----------
+    match /yoneticiler/{uid} {
+      allow read: if girisli() && request.auth.uid == uid;
+    }
+
+    // ---------- Katalog ----------
+    match /kiyafetler/{id} {
+      allow read: if true;
+      allow write: if yonetici();
+    }
+
+    // ---------- Stok: {toplam, kirada, bakimda: {beden: adet}, sonKiralama} ----------
+    function kiraAcildi(id, once, sonra) {
+      let kid = sonra.sonKiralama;
+      let k = getAfter(kiraYolu(kid)).data;
+      return !exists(kiraYolu(kid)) && existsAfter(kiraYolu(kid)) &&
+        k.uid == request.auth.uid && k.kiyafetId == id &&
+        sonra.kirada.diff(once.kirada).affectedKeys().hasOnly([k.beden]) &&
+        sonra.kirada[k.beden] == once.kirada.get(k.beden, 0) + 1 &&
+        sonra.kirada[k.beden] <= once.toplam.get(k.beden, 0);
+    }
+
+    function kiraIptal(id, once, sonra) {
+      let kid = sonra.sonKiralama;
+      let k = get(kiraYolu(kid)).data;
+      return exists(kiraYolu(kid)) && !existsAfter(kiraYolu(kid)) &&
+        k.uid == request.auth.uid && k.kiyafetId == id &&
+        sonra.kirada.diff(once.kirada).affectedKeys().hasOnly([k.beden]) &&
+        sonra.kirada[k.beden] == once.kirada[k.beden] - 1;
+    }
+
+    function musteriStokDegisimi(id) {
+      let once = resource.data;
+      let sonra = request.resource.data;
+      return girisli() &&
+        sonra.diff(once).affectedKeys().hasOnly(['kirada', 'sonKiralama']) &&
+        sonra.sonKiralama is string &&
+        (kiraAcildi(id, once, sonra) || kiraIptal(id, once, sonra));
+    }
+
+    match /stok/{id} {
+      allow read: if true;
+      allow create, delete: if yonetici();
+      allow update: if yonetici() || musteriStokDegisimi(id);
+    }
+
+    // ---------- Kullanıcı profilleri ----------
+    match /kullanicilar/{uid} {
+      allow read: if girisli() && (request.auth.uid == uid || yonetici());
+      allow create, update: if girisli() && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(
+          ['ad', 'kadinBeden', 'erkekBeden', 'plan', 'favoriler']) &&
+        request.resource.data.ad is string &&
+        request.resource.data.ad.size() <= 60 &&
+        request.resource.data.plan in ['yok', 'mini', 'gece', 'sinirsiz'] &&
+        request.resource.data.favoriler is list &&
+        request.resource.data.favoriler.size() <= 200;
+    }
+
+    // ---------- Kiralamalar ----------
+    function yeniKiraGecerli(kid) {
+      let k = request.resource.data;
+      let kiy = get(/databases/$(db)/documents/kiyafetler/$(k.kiyafetId)).data;
+      let kul = get(/databases/$(db)/documents/kullanicilar/$(request.auth.uid)).data;
+      let stokOnce = get(stokYolu(k.kiyafetId)).data;
+      let stokSonra = getAfter(stokYolu(k.kiyafetId)).data;
+      let kiraUcreti = k.uyelikle ? 0 : (k.gun == 4 ? kiy.kira4 : kiy.kira8);
+      return k.keys().hasOnly(['uid', 'musteriAd', 'kiyafetId', 'beden', 'tarih',
+          'gun', 'ucret', 'uyelikle', 'guvence', 'durum', 'olusturma']) &&
+        k.uid == request.auth.uid &&
+        k.musteriAd is string && k.musteriAd.size() <= 60 &&
+        k.durum == 'hazirlaniyor' &&
+        k.olusturma == request.time &&
+        k.beden in kiy.bedenler &&
+        k.gun in [4, 8] &&
+        k.tarih is timestamp &&
+        k.tarih > request.time + duration.value(2, 'd') &&
+        k.uyelikle is bool && k.guvence is bool &&
+        k.ucret == kiraUcreti + (k.guvence ? 99 : 0) &&
+        (!k.uyelikle ||
+          (kul.plan != 'yok' && k.gun == (kul.plan == 'mini' ? 4 : 8))) &&
+        stokSonra.sonKiralama == kid &&
+        stokSonra.kirada[k.beden] == stokOnce.kirada.get(k.beden, 0) + 1;
+    }
+
+    function iptalGecerli(kid) {
+      let k = resource.data;
+      return k.uid == request.auth.uid && k.durum == 'hazirlaniyor' &&
+        getAfter(stokYolu(k.kiyafetId)).data.sonKiralama == kid &&
+        getAfter(stokYolu(k.kiyafetId)).data.kirada[k.beden] ==
+          get(stokYolu(k.kiyafetId)).data.kirada[k.beden] - 1;
+    }
+
+    // ---------- Teslim videoları ----------
+    // videolar.{an} = {yol, uid, zaman}. Dosya Storage'da (storage.rules);
+    // kayıt bir kez yazılır, sonra değiştirilemez ve silinemez.
+    //   gonderim, iadeAlim       -> yönetici çeker
+    //   teslimAlim, iadeGonderim -> müşteri çeker
+    function videoGecerli(kid, an, v) {
+      return v.keys().hasOnly(['yol', 'uid', 'zaman']) &&
+        v.uid == request.auth.uid &&
+        v.zaman == request.time &&
+        v.yol is string &&
+        v.yol.matches('kiralamalar/' + kid + '/' + an + '_[0-9]+');
+    }
+
+    function videolarOnce() {
+      return resource.data.get('videolar', {});
+    }
+
+    function videolarSonra() {
+      return request.resource.data.get('videolar', {});
+    }
+
+    function yeniVideo(kid, an) {
+      return !(an in videolarSonra()) || an in videolarOnce() ||
+        videoGecerli(kid, an, videolarSonra()[an]);
+    }
+
+    // Var olan videolar aynen kalır; yalnızca [izinli] anlar eklenebilir.
+    function videoEklemesi(kid, izinli) {
+      let fark = videolarSonra().diff(videolarOnce());
+      return fark.removedKeys().size() == 0 &&
+        fark.changedKeys().size() == 0 &&
+        fark.addedKeys().hasOnly(izinli) &&
+        yeniVideo(kid, 'gonderim') && yeniVideo(kid, 'teslimAlim') &&
+        yeniVideo(kid, 'iadeGonderim') && yeniVideo(kid, 'iadeAlim');
+    }
+
+    // Yönetici her alanı değiştirebilir ama kargoya verirken paketleme,
+    // iadeyi kapatırken açılış videosu şarttır.
+    function yoneticiGuncellemesi(kid) {
+      let once = resource.data.durum;
+      let sonra = request.resource.data.durum;
+      return videoEklemesi(kid, ['gonderim', 'iadeAlim']) &&
+        (sonra == once || sonra == 'hazirlaniyor' ||
+          'gonderim' in videolarSonra()) &&
+        (sonra == once || sonra != 'tamamlandi' ||
+          'iadeAlim' in videolarSonra());
+    }
+
+    // Müşteri yalnızca iki adımı kendisi ilerletir, ikisinde de video şart:
+    // kargoda -> teslimEdildi (kutu açılışı), teslimEdildi -> iadeBekleniyor
+    // (iade paketleme).
+    function musteriAdimi(kid, onceki, sonraki, an) {
+      return resource.data.uid == request.auth.uid &&
+        resource.data.durum == onceki &&
+        request.resource.data.durum == sonraki &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['durum', 'videolar']) &&
+        !(an in videolarOnce()) && an in videolarSonra() &&
+        videoEklemesi(kid, [an]);
+    }
+
+    match /kiralamalar/{kid} {
+      allow read: if girisli() &&
+        (resource.data.uid == request.auth.uid || yonetici());
+      allow create: if girisli() && yeniKiraGecerli(kid);
+      allow update: if girisli() && (
+        (yonetici() && yoneticiGuncellemesi(kid)) ||
+        musteriAdimi(kid, 'kargoda', 'teslimEdildi', 'teslimAlim') ||
+        musteriAdimi(kid, 'teslimEdildi', 'iadeBekleniyor', 'iadeGonderim'));
+      allow delete: if girisli() && (yonetici() || iptalGecerli(kid));
+    }
+  }
+}

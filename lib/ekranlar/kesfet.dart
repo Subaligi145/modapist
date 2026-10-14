@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../durum.dart';
-import '../katalog_verisi.dart';
 import '../modeller.dart';
 import '../ortak.dart';
 import 'katalog.dart';
@@ -15,7 +14,7 @@ class KesfetEkrani extends StatelessWidget {
   Widget build(BuildContext context) {
     final durum = DurumKapsami.of(context);
     final tema = Theme.of(context);
-    final populer = [...katalog]
+    final populer = [...durum.katalog]
       ..sort((a, b) => b.yorumSayisi.compareTo(a.yorumSayisi));
     final selam = durum.ad.isEmpty ? 'Merhaba' : 'Merhaba ${durum.ad}';
 
@@ -32,9 +31,12 @@ class KesfetEkrani extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('$selam 👋', style: tema.textTheme.bodyLarge),
-                      Text('Bu davette ne giyiyorsun?',
-                          style: tema.textTheme.headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.w800)),
+                      Text(
+                        'Bu davette ne giyiyorsun?',
+                        style: tema.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -60,8 +62,11 @@ class KesfetEkrani extends StatelessWidget {
                 final e = Etkinlik.values[i];
                 return InkWell(
                   borderRadius: BorderRadius.circular(18),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => KatalogEkrani(etkinlik: e))),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => KatalogEkrani(etkinlik: e),
+                    ),
+                  ),
                   child: Ink(
                     width: 84,
                     decoration: BoxDecoration(
@@ -73,9 +78,10 @@ class KesfetEkrani extends StatelessWidget {
                       children: [
                         Icon(e.ikon, color: markaRengi, size: 28),
                         const SizedBox(height: 8),
-                        Text(e.ad,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w600)),
+                        Text(
+                          e.ad,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
                       ],
                     ),
                   ),
@@ -83,10 +89,12 @@ class KesfetEkrani extends StatelessWidget {
               },
             ),
           ),
-          BolumBasligi('En çok kiralananlar',
-              eylem: 'Tümü',
-              onEylem: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const KatalogEkrani()))),
+          BolumBasligi(
+            'En çok kiralananlar',
+            eylem: 'Tümü',
+            onEylem: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const KatalogEkrani())),
+          ),
           SizedBox(
             height: 290,
             child: ListView.separated(
@@ -96,28 +104,47 @@ class KesfetEkrani extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(width: 14),
               itemBuilder: (context, i) => SizedBox(
                 width: 170,
-                child: KiyafetKarti(populer[i],
-                    onTap: () => urunAc(context, populer[i])),
+                child: KiyafetKarti(
+                  populer[i],
+                  onTap: () => urunAc(context, populer[i]),
+                ),
               ),
             ),
           ),
           const BolumBasligi('Nasıl çalışır?'),
-          const _Adim(1, Icons.search, 'Seç',
-              'Etkinliğine ve bedenine uygun kıyafeti bul, tarihini gir.'),
-          const _Adim(2, Icons.local_shipping_outlined, 'Kapına gelsin',
-              'Kuru temizlenmiş ve ütülü olarak etkinlikten 2 gün önce gelir.'),
-          const _Adim(3, Icons.auto_awesome, 'Giy, parla',
-              'Beden uymazsa ücretsiz değişim. Gönül rahatlığı için hasar güvencesi.'),
-          const _Adim(4, Icons.assignment_return_outlined, 'Geri gönder',
-              'Aynı kutuyla kargoya ver. Temizlik bizden.'),
+          const _Adim(
+            1,
+            Icons.search,
+            'Seç',
+            'Etkinliğine ve bedenine uygun kıyafeti bul, tarihini gir.',
+          ),
+          const _Adim(
+            2,
+            Icons.local_shipping_outlined,
+            'Kapına gelsin',
+            'Kuru temizlenmiş ve ütülü olarak etkinlikten 2 gün önce gelir.',
+          ),
+          const _Adim(
+            3,
+            Icons.auto_awesome,
+            'Giy, parla',
+            'Beden uymazsa ücretsiz değişim. Gönül rahatlığı için hasar güvencesi.',
+          ),
+          const _Adim(
+            4,
+            Icons.assignment_return_outlined,
+            'Geri gönder',
+            'Aynı kutuyla kargoya ver. Temizlik bizden.',
+          ),
         ],
       ),
     );
   }
 }
 
-void urunAc(BuildContext context, Kiyafet k) => Navigator.of(context)
-    .push(MaterialPageRoute(builder: (_) => UrunDetayEkrani(kiyafet: k)));
+void urunAc(BuildContext context, Kiyafet k) =>
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => UrunDetayEkrani(kiyafet: k)));
 
 class _UyelikAfisi extends StatelessWidget {
   const _UyelikAfisi({required this.plan, required this.hak});
@@ -132,8 +159,9 @@ class _UyelikAfisi extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
-        onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const UyelikEkrani())),
+        onTap: () =>
+            Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const UyelikEkrani())),
         child: Ink(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -150,18 +178,22 @@ class _UyelikAfisi extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(uye ? '${plan.ad} üyesisin ✨' : 'GARDIROP ÜYELİĞİ',
-                        style: const TextStyle(
-                            color: altinRengi,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.1)),
+                    Text(
+                      uye ? '${plan.ad} üyesisin ✨' : 'GARDIROP ÜYELİĞİ',
+                      style: const TextStyle(
+                        color: altinRengi,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.1,
+                      ),
+                    ),
                     const SizedBox(height: 6),
                     Text(
                       uye ? hak : 'Her davete yeni bir kıyafet',
                       style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800),
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -169,7 +201,8 @@ class _UyelikAfisi extends StatelessWidget {
                           ? 'Üyeliğini yönet'
                           : 'Ayda ${tl(Plan.mini.aylik)}\'den başlayan planlar',
                       style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.8)),
+                        color: Colors.white.withValues(alpha: 0.8),
+                      ),
                     ),
                   ],
                 ),
@@ -197,14 +230,18 @@ class _Adim extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
       child: Card(
         child: ListTile(
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 6,
+          ),
           leading: CircleAvatar(
             backgroundColor: markaRengi.withValues(alpha: 0.1),
             child: Icon(ikon, color: markaRengi),
           ),
-          title: Text('$no. $baslik',
-              style: const TextStyle(fontWeight: FontWeight.w700)),
+          title: Text(
+            '$no. $baslik',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
           subtitle: Text(metin),
         ),
       ),

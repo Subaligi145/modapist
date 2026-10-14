@@ -1,0 +1,270 @@
+[
+ {
+  "id": "k1",
+  "ad": "Saten Uzun Abiye",
+  "marka": "Atelier Nur",
+  "kategori": "Abiye",
+  "cinsiyet": "kadin",
+  "siluet": "uzunAbiye",
+  "etkinlikler": [
+   "dugun",
+   "nisan",
+   "davet"
+  ],
+  "bedenler": [
+   "34",
+   "36",
+   "38",
+   "40",
+   "42"
+  ],
+  "renk": 4286193469,
+  "renkAdi": "Bordo",
+  "perakende": 14500,
+  "kira4": 1290,
+  "kira8": 1790,
+  "aciklama": "Dökümlü saten kumaş, V yaka ve yandan yırtmaçlı. Topuklu ayakkabıyla boy 165–175 cm için ideal uzunluk.",
+  "puan": 4.9,
+  "yorumSayisi": 128
+ },
+ {
+  "id": "k2",
+  "ad": "Pullu Mezuniyet Elbisesi",
+  "marka": "Lune",
+  "kategori": "Kokteyl",
+  "cinsiyet": "kadin",
+  "siluet": "kisaElbise",
+  "etkinlikler": [
+   "mezuniyet",
+   "balo",
+   "davet"
+  ],
+  "bedenler": [
+   "XS",
+   "S",
+   "M",
+   "L"
+  ],
+  "renk": 4290290027,
+  "renkAdi": "Şampanya",
+  "perakende": 7900,
+  "kira4": 790,
+  "kira8": 1090,
+  "aciklama": "Diz üstü boy, tamamen pul işlemeli, astarlı. Fotoğraflarda ışığı çok güzel yansıtır.",
+  "puan": 4.8,
+  "yorumSayisi": 94
+ },
+ {
+  "id": "k3",
+  "ad": "Kadife Bindallı Kınalık",
+  "marka": "Hanım Sultan",
+  "kategori": "Kınalık",
+  "cinsiyet": "kadin",
+  "siluet": "bindalli",
+  "etkinlikler": [
+   "kina"
+  ],
+  "bedenler": [
+   "36",
+   "38",
+   "40",
+   "42",
+   "44"
+  ],
+  "renk": 4287503131,
+  "renkAdi": "Kırmızı",
+  "perakende": 18000,
+  "kira4": 1490,
+  "kira8": 1990,
+  "aciklama": "El işi sırma nakışlı kadife bindallı. Duvak ve kemer setle birlikte gönderilir.",
+  "puan": 5.0,
+  "yorumSayisi": 61
+ },
+ {
+  "id": "k4",
+  "ad": "Tül Prenses Balo Elbisesi",
+  "marka": "Atelier Nur",
+  "kategori": "Abiye",
+  "cinsiyet": "kadin",
+  "siluet": "uzunAbiye",
+  "etkinlikler": [
+   "balo",
+   "mezuniyet"
+  ],
+  "bedenler": [
+   "34",
+   "36",
+   "38",
+   "40"
+  ],
+  "renk": 4284186033,
+  "renkAdi": "Buz mavisi",
+  "perakende": 12000,
+  "kira4": 1190,
+  "kira8": 1590,
+  "aciklama": "Katlı tül etek, korse üst, sırttan bağlamalı. Kabarık etek için jüpon dahildir.",
+  "puan": 4.7,
+  "yorumSayisi": 45
+ },
+ {
+  "id": "k5",
+  "ad": "Kruvaze Kadife Ceket Takım",
+  "marka": "Beyefendi",
+  "kategori": "Takım Elbise",
+  "cinsiyet": "erkek",
+  "siluet": "takim",
+  "etkinlikler": [
+   "dugun",
+   "nisan",
+   "davet"
+  ],
+  "bedenler": [
+   "46",
+   "48",
+   "50",
+   "52",
+   "54"
+  ],
+  "renk": 4280236639,
+  "renkAdi": "Lacivert",
+  "perakende": 16500,
+  "kira4": 1390,
+  "kira8": 1890,
+  "aciklama": "Slim fit kruvaze ceket ve pantolon. Paça boyu teslimattan önce ücretsiz ayarlanır.",
+  "puan": 4.8,
+  "yorumSayisi": 73
+ },
+ {
+  "id": "k6",
+  "ad": "Şal Yaka Smokin",
+  "marka": "Beyefendi",
+  "kategori": "Smokin",
+  "cinsiyet": "erkek",
+  "siluet": "smokin",
+  "etkinlikler": [
+   "dugun",
+   "balo",
+   "mezuniyet"
+  ],
+  "bedenler": [
+   "46",
+   "48",
+   "50",
+   "52"
+  ],
+  "renk": 4280032286,
+  "renkAdi": "Siyah",
+  "perakende": 19000,
+  "kira4": 1590,
+  "kira8": 2090,
+  "aciklama": "Saten şal yaka smokin, papyon ve kuşak dahil. Damat ve mezuniyet balosu için klasik seçim.",
+  "puan": 4.9,
+  "yorumSayisi": 112
+ },
+ {
+  "id": "k7",
+  "ad": "Pastel Mezuniyet Takımı",
+  "marka": "Mavi Atölye",
+  "kategori": "Takım Elbise",
+  "cinsiyet": "erkek",
+  "siluet": "takim",
+  "etkinlikler": [
+   "mezuniyet",
+   "davet"
+  ],
+  "bedenler": [
+   "44",
+   "46",
+   "48",
+   "50"
+  ],
+  "renk": 4287342746,
+  "renkAdi": "Adaçayı",
+  "perakende": 9500,
+  "kira4": 890,
+  "kira8": 1190,
+  "aciklama": "Hafif keten karışımlı, yaz mezuniyetleri için nefes alan kumaş.",
+  "puan": 4.6,
+  "yorumSayisi": 38
+ },
+ {
+  "id": "k8",
+  "ad": "Asimetrik Kokteyl Elbise",
+  "marka": "Lune",
+  "kategori": "Kokteyl",
+  "cinsiyet": "kadin",
+  "siluet": "kisaElbise",
+  "etkinlikler": [
+   "nisan",
+   "davet",
+   "dugun"
+  ],
+  "bedenler": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL"
+  ],
+  "renk": 4281232207,
+  "renkAdi": "Zümrüt",
+  "perakende": 6900,
+  "kira4": 690,
+  "kira8": 950,
+  "aciklama": "Tek omuz, krep kumaş, midi boy. Davetli olduğun düğünler için.",
+  "puan": 4.7,
+  "yorumSayisi": 57
+ },
+ {
+  "id": "k9",
+  "ad": "Kaftan Kına Elbisesi",
+  "marka": "Hanım Sultan",
+  "kategori": "Kınalık",
+  "cinsiyet": "kadin",
+  "siluet": "bindalli",
+  "etkinlikler": [
+   "kina",
+   "nisan"
+  ],
+  "bedenler": [
+   "S",
+   "M",
+   "L",
+   "XL"
+  ],
+  "renk": 4285153167,
+  "renkAdi": "Mor",
+  "perakende": 11000,
+  "kira4": 990,
+  "kira8": 1390,
+  "aciklama": "Şifon kaftan, varak işlemeli kollar. Kına gecesinde gelinin arkadaşları için de uygun.",
+  "puan": 4.8,
+  "yorumSayisi": 29
+ },
+ {
+  "id": "k10",
+  "ad": "Kırlangıç Kuyruk Abiye",
+  "marka": "Atelier Nur",
+  "kategori": "Abiye",
+  "cinsiyet": "kadin",
+  "siluet": "uzunAbiye",
+  "etkinlikler": [
+   "dugun",
+   "balo"
+  ],
+  "bedenler": [
+   "36",
+   "38",
+   "40",
+   "42"
+  ],
+  "renk": 4279310375,
+  "renkAdi": "Gece siyahı",
+  "perakende": 15500,
+  "kira4": 1390,
+  "kira8": 1890,
+  "aciklama": "Balık model, kırlangıç kuyruk etek. Kumaş hafif streç, vücudu sarar.",
+  "puan": 4.9,
+  "yorumSayisi": 84
+ }
+]

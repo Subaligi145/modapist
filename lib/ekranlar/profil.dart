@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../durum.dart';
@@ -5,6 +6,7 @@ import '../modeller.dart';
 import '../ortak.dart';
 import 'katalog.dart';
 import 'uyelik.dart';
+import 'yonetim.dart';
 
 class ProfilEkrani extends StatelessWidget {
   const ProfilEkrani({super.key});
@@ -28,29 +30,59 @@ class ProfilEkrani extends StatelessWidget {
                   style: const TextStyle(color: Colors.white, fontSize: 22),
                 ),
               ),
-              title: Text(durum.ad.isEmpty ? 'Adını ekle' : durum.ad,
-                  style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w700)),
-              subtitle: Text(durum.plan == Plan.yok
-                  ? 'Üyelik yok'
-                  : '${durum.plan.ad} üyesi · ${durum.hakAciklamasi}'),
+              title: Text(
+                durum.ad.isEmpty ? 'Adını ekle' : durum.ad,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              subtitle: Text(
+                durum.plan == Plan.yok
+                    ? 'Üyelik yok'
+                    : '${durum.plan.ad} üyesi · ${durum.hakAciklamasi}',
+              ),
               trailing: const Icon(Icons.edit_outlined),
               onTap: () => _adDuzenle(context, durum),
             ),
           ),
           const SizedBox(height: 8),
+          if (durum.yonetici) ...[
+            Card(
+              color: const Color(0xFFF3E9F0),
+              child: ListTile(
+                leading: const Icon(
+                  Icons.admin_panel_settings_outlined,
+                  color: markaRengi,
+                ),
+                title: const Text(
+                  'Yönetim paneli',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: const Text('Gönderim, iade ve stok takibi'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const YonetimEkrani()),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           Card(
             child: Column(
               children: [
                 ListTile(
                   leading: const Icon(Icons.workspace_premium_outlined),
                   title: const Text('Üyeliğim'),
-                  subtitle: Text(durum.plan == Plan.yok
-                      ? 'Planları incele'
-                      : '${durum.plan.ad} · ${tl(durum.plan.aylik)}/ay'),
+                  subtitle: Text(
+                    durum.plan == Plan.yok
+                        ? 'Planları incele'
+                        : '${durum.plan.ad} · ${tl(durum.plan.aylik)}/ay',
+                  ),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => const UyelikEkrani())),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const UyelikEkrani()),
+                  ),
                 ),
                 const Divider(height: 1, indent: 56),
                 ListTile(
@@ -58,17 +90,22 @@ class ProfilEkrani extends StatelessWidget {
                   title: const Text('Favorilerim'),
                   subtitle: Text('${durum.favoriler.length} kıyafet'),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
                       builder: (_) =>
-                          KatalogEkrani(sadeceIdler: durum.favoriler))),
+                          const KatalogEkrani(sadeceFavoriler: true),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
           const Padding(
             padding: EdgeInsets.fromLTRB(4, 20, 4, 8),
-            child: Text('Beden profilim',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            child: Text(
+              'Beden profilim',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
           ),
           Card(
             child: Column(
@@ -76,7 +113,16 @@ class ProfilEkrani extends StatelessWidget {
                 _BedenSatiri(
                   baslik: 'Kadın bedeni',
                   secenekler: const [
-                    'XS', 'S', 'M', 'L', 'XL', '34', '36', '38', '40', '42',
+                    'XS',
+                    'S',
+                    'M',
+                    'L',
+                    'XL',
+                    '34',
+                    '36',
+                    '38',
+                    '40',
+                    '42',
                     '44',
                   ],
                   secili: durum.kadinBeden,
@@ -94,32 +140,50 @@ class ProfilEkrani extends StatelessWidget {
           ),
           const Padding(
             padding: EdgeInsets.fromLTRB(4, 20, 4, 8),
-            child: Text('Sık sorulanlar',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            child: Text(
+              'Sık sorulanlar',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
           ),
           const Card(
             child: Column(
               children: [
-                _Sss('Kıyafet zarar görürse ne olur?',
-                    'Hasar güvencesi aldıysan leke, küçük yırtık ve fermuar '
-                        'arızaları için ek ücret ödemezsin. Güvence yoksa '
-                        'onarım bedeli kıyafetin değerine göre hesaplanır.'),
-                _Sss('Beden uymazsa?',
-                    'Teslimden sonraki 24 saat içinde bize yaz, yedek bedeni '
-                        'ücretsiz gönderelim.'),
-                _Sss('Nasıl iade ederim?',
-                    'Gelen kutuya koyup kargo koduyla en yakın şubeye bırak. '
-                        'Temizlemene gerek yok.'),
-                _Sss('Geç iade edersem?',
-                    'Her geç gün için kira bedelinin %15\'i kadar ücret '
-                        'alınır.'),
+                _Sss(
+                  'Kıyafet zarar görürse ne olur?',
+                  'Hasar güvencesi aldıysan leke, küçük yırtık ve fermuar '
+                      'arızaları için ek ücret ödemezsin. Güvence yoksa '
+                      'onarım bedeli kıyafetin değerine göre hesaplanır.',
+                ),
+                _Sss(
+                  'Beden uymazsa?',
+                  'Teslimden sonraki 24 saat içinde bize yaz, yedek bedeni '
+                      'ücretsiz gönderelim.',
+                ),
+                _Sss(
+                  'Nasıl iade ederim?',
+                  'Gelen kutuya koyup kargo koduyla en yakın şubeye bırak. '
+                      'Temizlemene gerek yok.',
+                ),
+                _Sss(
+                  'Geç iade edersem?',
+                  'Her geç gün için kira bedelinin %15\'i kadar ücret '
+                      'alınır.',
+                ),
               ],
             ),
           ),
           const SizedBox(height: 16),
-          const Center(
-            child: Text('Gardırop · demo sürüm 0.1',
-                style: TextStyle(color: Colors.black38)),
+          OutlinedButton.icon(
+            onPressed: () => FirebaseAuth.instance.signOut(),
+            icon: const Icon(Icons.logout),
+            label: const Text('Çıkış yap'),
+          ),
+          const SizedBox(height: 12),
+          Center(
+            child: Text(
+              '${durum.eposta} · demo sürüm 0.2',
+              style: const TextStyle(color: Colors.black38),
+            ),
           ),
         ],
       ),
@@ -141,11 +205,13 @@ class ProfilEkrani extends StatelessWidget {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Vazgeç')),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Vazgeç'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, kontrol.text),
-              child: const Text('Kaydet')),
+            onPressed: () => Navigator.pop(context, kontrol.text),
+            child: const Text('Kaydet'),
+          ),
         ],
       ),
     );
@@ -202,9 +268,9 @@ class _Sss extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExpansionTile(
-        shape: const Border(),
-        title: Text(soru, style: const TextStyle(fontWeight: FontWeight.w600)),
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-        children: [Text(cevap)],
-      );
+    shape: const Border(),
+    title: Text(soru, style: const TextStyle(fontWeight: FontWeight.w600)),
+    childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+    children: [Text(cevap)],
+  );
 }

@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// Gardırop teslim videoları.
+// Malın el değiştirdiği her anda o an malı elinde tutan taraf video çeker:
+//   gonderim, iadeAlim       -> satıcı (yönetici)
+//   teslimAlim, iadeGonderim -> kiralamanın müşterisi
+// Videolar kanıt niteliğinde olduğu için yüklendikten sonra değiştirilemez
+// ve silinemez. Videoyu yalnızca kiralamanın müşterisi ve yöneticiler görür.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function kiralama(kid) {
+      return firestore.get(/databases/(default)/documents/kiralamalar/$(kid)).data;
+    }
+
+    function yonetici() {
+      return firestore.exists(
+        /databases/(default)/documents/yoneticiler/$(request.auth.uid));
+    }
+
+    function musteri(kid) {
+      return kiralama(kid).uid == request.auth.uid;
+    }
+
+    match /kiralamalar/{kid}/{dosya} {
+      allow read: if request.auth != null && (yonetici() || musteri(kid));
+
+      // resource == null: aynı adla var olan videonun üstüne yazılamaz.
+      allow create: if request.auth != null && resource == null &&
+        request.resource.size < 300 * 1024 * 1024 &&
+        request.resource.contentType.matches('video/.*') &&
+        ((dosya.matches('(gonderim|iadeAlim)_[0-9]+') && yonetici()) ||
+         (dosya.matches('(teslimAlim|iadeGonderim)_[0-9]+') && musteri(kid)));
+
+      // update ve delete yok: yüklenen video olduğu gibi kalır.
+    }
+  }
+}

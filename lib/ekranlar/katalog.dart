@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../durum.dart';
-import '../katalog_verisi.dart';
 import '../modeller.dart';
 import '../ortak.dart';
 import 'kesfet.dart';
@@ -17,12 +16,12 @@ enum Siralama {
 }
 
 class KatalogEkrani extends StatefulWidget {
-  const KatalogEkrani({super.key, this.etkinlik, this.sadeceIdler});
+  const KatalogEkrani({super.key, this.etkinlik, this.sadeceFavoriler = false});
 
   final Etkinlik? etkinlik;
 
-  /// Verilirse yalnızca bu kıyafetler gösterilir (ör. favoriler).
-  final Set<String>? sadeceIdler;
+  /// Yalnızca favoriler gösterilir.
+  final bool sadeceFavoriler;
 
   @override
   State<KatalogEkrani> createState() => _KatalogEkraniDurumu();
@@ -48,8 +47,9 @@ class _KatalogEkraniDurumu extends State<KatalogEkrani> {
 
   List<Kiyafet> get _sonuclar {
     final q = _arama.text.trim().toLowerCase();
-    final liste = katalog.where((k) {
-      if (widget.sadeceIdler != null && !widget.sadeceIdler!.contains(k.id)) {
+    final durum = DurumKapsami.of(context);
+    final liste = durum.katalog.where((k) {
+      if (widget.sadeceFavoriler && !durum.favoriMi(k.id)) {
         return false;
       }
       if (_etkinlik != null && !k.etkinlikler.contains(_etkinlik)) {
@@ -79,17 +79,17 @@ class _KatalogEkraniDurumu extends State<KatalogEkrani> {
 
   @override
   Widget build(BuildContext context) {
-    // Favoriler değişince listeyi yenile.
-    DurumKapsami.of(context);
     final sonuclar = _sonuclar;
-    final favoriModu = widget.sadeceIdler != null;
+    final favoriModu = widget.sadeceFavoriler;
     return Scaffold(
       appBar: AppBar(
-        title: Text(favoriModu
-            ? 'Favorilerim'
-            : _etkinlik == null
-                ? 'Katalog'
-                : '${_etkinlik!.ad} kıyafetleri'),
+        title: Text(
+          favoriModu
+              ? 'Favorilerim'
+              : _etkinlik == null
+              ? 'Katalog'
+              : '${_etkinlik!.ad} kıyafetleri',
+        ),
         actions: [
           PopupMenuButton<Siralama>(
             icon: const Icon(Icons.sort),
@@ -132,11 +132,13 @@ class _KatalogEkraniDurumu extends State<KatalogEkrani> {
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
-                      label: Text(c == null
-                          ? 'Tümü'
-                          : c == Cinsiyet.kadin
-                              ? 'Kadın'
-                              : 'Erkek'),
+                      label: Text(
+                        c == null
+                            ? 'Tümü'
+                            : c == Cinsiyet.kadin
+                            ? 'Kadın'
+                            : 'Erkek',
+                      ),
                       selected: _cinsiyet == c,
                       onSelected: (_) => setState(() => _cinsiyet = c),
                     ),
@@ -159,8 +161,10 @@ class _KatalogEkraniDurumu extends State<KatalogEkrani> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text('${sonuclar.length} kıyafet · ${_siralama.ad}',
-                  style: const TextStyle(color: Colors.black54)),
+              child: Text(
+                '${sonuclar.length} kıyafet · ${_siralama.ad}',
+                style: const TextStyle(color: Colors.black54),
+              ),
             ),
           ),
           Expanded(
@@ -180,14 +184,16 @@ class _KatalogEkraniDurumu extends State<KatalogEkrani> {
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                     gridDelegate:
                         const SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 240,
-                      mainAxisSpacing: 18,
-                      crossAxisSpacing: 14,
-                      childAspectRatio: 0.58,
-                    ),
+                          maxCrossAxisExtent: 240,
+                          mainAxisSpacing: 18,
+                          crossAxisSpacing: 14,
+                          childAspectRatio: 0.58,
+                        ),
                     itemCount: sonuclar.length,
-                    itemBuilder: (context, i) => KiyafetKarti(sonuclar[i],
-                        onTap: () => urunAc(context, sonuclar[i])),
+                    itemBuilder: (context, i) => KiyafetKarti(
+                      sonuclar[i],
+                      onTap: () => urunAc(context, sonuclar[i]),
+                    ),
                   ),
           ),
         ],

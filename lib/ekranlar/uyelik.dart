@@ -68,32 +68,42 @@ class UyelikEkrani extends StatelessWidget {
   }
 
   Future<void> _sec(
-      BuildContext context, UygulamaDurumu durum, Plan plan) async {
+    BuildContext context,
+    UygulamaDurumu durum,
+    Plan plan,
+  ) async {
     final iptal = plan == Plan.yok;
     final evet = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(iptal ? 'Üyelik iptal edilsin mi?' : '${plan.ad} planı'),
-        content: Text(iptal
-            ? 'Dönem sonuna kadar haklarını kullanmaya devam edersin.'
-            : 'Aylık ${tl(plan.aylik)} ödeyeceksin. Onaylıyor musun?'),
+        content: Text(
+          iptal
+              ? 'Dönem sonuna kadar haklarını kullanmaya devam edersin.'
+              : 'Aylık ${tl(plan.aylik)} ödeyeceksin. Onaylıyor musun?',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Vazgeç')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Vazgeç'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(iptal ? 'İptal et' : 'Üye ol')),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(iptal ? 'İptal et' : 'Üye ol'),
+          ),
         ],
       ),
     );
     if (evet != true) return;
     durum.planSec(plan);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(iptal
-            ? 'Üyeliğin iptal edildi.'
-            : '${plan.ad} üyeliğin başladı 🎉')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          iptal ? 'Üyeliğin iptal edildi.' : '${plan.ad} üyeliğin başladı 🎉',
+        ),
+      ),
+    );
   }
 }
 
@@ -125,7 +135,8 @@ class _PlanKarti extends StatelessWidget {
             ? const LinearGradient(
                 colors: [markaRengi, Color(0xFF3B1838)],
                 begin: Alignment.topLeft,
-                end: Alignment.bottomRight)
+                end: Alignment.bottomRight,
+              )
             : null,
         borderRadius: BorderRadius.circular(22),
         border: secili ? Border.all(color: altinRengi, width: 2.5) : null,
@@ -135,33 +146,49 @@ class _PlanKarti extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(plan.ad,
-                  style: TextStyle(
-                      color: yazi, fontSize: 22, fontWeight: FontWeight.w800)),
+              Text(
+                plan.ad,
+                style: TextStyle(
+                  color: yazi,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(width: 8),
               if (onerilen)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
-                      color: altinRengi,
-                      borderRadius: BorderRadius.circular(8)),
-                  child: const Text('En popüler',
-                      style: TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w700)),
+                    color: altinRengi,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    'En popüler',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
                 ),
               const Spacer(),
-              Text.rich(TextSpan(children: [
+              Text.rich(
                 TextSpan(
-                    text: tl(plan.aylik),
-                    style: TextStyle(
+                  children: [
+                    TextSpan(
+                      text: tl(plan.aylik),
+                      style: TextStyle(
                         color: yazi,
                         fontSize: 22,
-                        fontWeight: FontWeight.w800)),
-                TextSpan(
-                    text: ' /ay',
-                    style: TextStyle(color: yazi.withValues(alpha: 0.7))),
-              ])),
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    TextSpan(
+                      text: ' /ay',
+                      style: TextStyle(color: yazi.withValues(alpha: 0.7)),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -170,10 +197,15 @@ class _PlanKarti extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(
                 children: [
-                  Icon(Icons.check_circle,
-                      size: 18, color: koyu ? altinRengi : markaRengi),
+                  Icon(
+                    Icons.check_circle,
+                    size: 18,
+                    color: koyu ? altinRengi : markaRengi,
+                  ),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(o, style: TextStyle(color: yazi))),
+                  Expanded(
+                    child: Text(o, style: TextStyle(color: yazi)),
+                  ),
                 ],
               ),
             ),
@@ -182,7 +214,8 @@ class _PlanKarti extends StatelessWidget {
               ? OutlinedButton.icon(
                   onPressed: null,
                   style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48)),
+                    minimumSize: const Size.fromHeight(48),
+                  ),
                   icon: Icon(Icons.check, color: yazi),
                   label: Text('Mevcut planın', style: TextStyle(color: yazi)),
                 )
@@ -191,7 +224,8 @@ class _PlanKarti extends StatelessWidget {
                   style: koyu
                       ? FilledButton.styleFrom(
                           backgroundColor: altinRengi,
-                          foregroundColor: const Color(0xFF2A1A26))
+                          foregroundColor: const Color(0xFF2A1A26),
+                        )
                       : null,
                   child: Text('${plan.ad} planını seç'),
                 ),
