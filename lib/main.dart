@@ -14,11 +14,11 @@ import 'ekranlar/kesfet.dart';
 import 'ekranlar/kiralamalar.dart';
 import 'ekranlar/profil.dart';
 import 'firebase_options.dart';
+import 'firebase_options_emulator.dart';
 import 'ortak.dart';
 
-/// Gerçek Firebase projesi açılana kadar varsayılan olarak yerel emülatöre
-/// bağlanır (proje: demo-gardirop). Gerçek projede
-/// `--dart-define=EMULATOR=false`.
+/// Varsayılan olarak yerel emülatöre bağlanır (proje: demo-gardirop).
+/// Gerçek proje (fitcek-app) için `--dart-define=EMULATOR=false`.
 const _emulator = bool.fromEnvironment('EMULATOR', defaultValue: true);
 const _emulatorAdresi = String.fromEnvironment(
   'EMULATOR_HOST',
@@ -28,7 +28,11 @@ const _emulatorAdresi = String.fromEnvironment(
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('tr_TR');
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(
+    options: _emulator
+        ? emulatorAyarlari
+        : DefaultFirebaseOptions.currentPlatform,
+  );
   if (_emulator) {
     await FirebaseAuth.instance.useAuthEmulator(_emulatorAdresi, 9098);
     // Web'de kayıtlı oturum emülatöre bağlanmadan önce gerçek sunucuda

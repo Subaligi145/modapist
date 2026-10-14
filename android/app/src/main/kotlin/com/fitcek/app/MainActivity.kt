@@ -1,4 +1,4 @@
-package com.gardirop.gardirop
+package com.fitcek.app
 
 import io.flutter.embedding.android.FlutterActivity
 
