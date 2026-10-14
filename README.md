@@ -1,17 +1,34 @@
-# gardirop
+# GiyDön
 
-A new Flutter project.
+Özel günler için kıyafet kiralama uygulaması: **giy, parla, geri gönder.**
+Flutter + Firebase (Auth, Firestore, Storage).
 
-## Getting Started
+## Öne çıkanlar
 
-This project is a starting point for a Flutter application.
+- Etkinliğe göre katalog, beden bazında canlı stok, 4 / 8 günlük kiralama
+- Üyelik planları (Mini, Gece, Sınırsız) ve güvence seçeneği
+- **Zorunlu teslim videoları:** malın el değiştirdiği her anda (paketleme,
+  kutu açılışı, iade paketleme, iade açılışı) video çekilir. Videolar
+  sonradan değiştirilemez; hasar anlaşmazlığında kanıt olur.
+- Yönetim paneli: gönderimler, iadeler, stok ve bakım
+- Tüm iş kuralları sunucu tarafında `firestore.rules` ve `storage.rules`
+  ile denetlenir.
 
-A few resources to get you started if this is your first Flutter project:
+## Yerelde çalıştırma
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Şimdilik yalnızca Firebase emülatörüyle çalışır (proje: `demo-gardirop`).
+Gerekenler: Flutter, Java, Python 3, Firebase CLI.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+./baslat.sh   # emülatörler + örnek veri + Chrome
+```
+
+Örnek hesaplar `tool/ornek_veri.py` dosyasının başında yazılıdır.
+
+## Testler
+
+```bash
+flutter analyze
+flutter test
+python tool/kural_testi.py   # emülatör açıkken; güvenlik kuralları
+```

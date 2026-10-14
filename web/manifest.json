@@ -1,11 +1,11 @@
 {
-    "name": "gardirop",
-    "short_name": "gardirop",
+    "name": "GiyDön",
+    "short_name": "GiyDön",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FBF7F4",
+    "theme_color": "#6B2D5C",
+    "description": "Özel günler için kıyafet kirala: giy, parla, geri gönder.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

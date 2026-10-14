@@ -72,7 +72,7 @@ class UygulamaCercevesi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Gardırop',
+      title: 'GiyDön',
       debugShowCheckedModeBanner: false,
       theme: temaOlustur(),
       locale: const Locale('tr', 'TR'),

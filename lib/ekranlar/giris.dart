@@ -68,7 +68,7 @@ class _GirisEkraniDurumu extends State<GirisEkrani> {
                   const Icon(Icons.checkroom, size: 56, color: markaRengi),
                   const SizedBox(height: 8),
                   Text(
-                    'Gardırop',
+                    'GiyDön',
                     textAlign: TextAlign.center,
                     style: tema.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w800,
@@ -77,7 +77,7 @@ class _GirisEkraniDurumu extends State<GirisEkrani> {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Özel günün için kirala, gardırobunu doldurma.',
+                    'Giy, parla, geri gönder.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.black54),
                   ),
